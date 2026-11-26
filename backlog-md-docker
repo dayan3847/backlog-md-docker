@@ -34,7 +34,7 @@ if [ -f "$config" ]; then
     done <"$config"
 fi
 
-image="ghcr.io/dayan3847/backlog-md-docker:1.55.3"
+image="ghcr.io/dayan3847/backlog-md-docker:1.57.4"
 name="${BACKLOG_MD_DOCKER_CONTAINER:-backlog-md}"
 port="${BACKLOG_MD_DOCKER_PORT:-6420}"
 

@@ -11,7 +11,7 @@
 # Debian, not Alpine: the release binary is compiled with Bun and links against glibc.
 FROM debian:bookworm-slim
 
-ARG BACKLOG_VERSION=1.55.3
+ARG BACKLOG_VERSION=1.57.4
 # Set by BuildKit to the platform being built (amd64, arm64).
 ARG TARGETARCH
 
