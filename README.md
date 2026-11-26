@@ -92,6 +92,23 @@ Every argument passes through to `backlog`, except:
   auto-open, no agent instruction files. Change anything afterwards with `backlog-md-docker config`, or run
   `init` for upstream's prompts.
 
+## Updating Backlog.md
+
+The image is tagged with the Backlog.md version it ships, and the command pins that tag.
+
+1. Set the new version in `ARG BACKLOG_VERSION` in the `Dockerfile`, and in the `image=` line of
+   `backlog-md-docker`.
+2. Push both to `master`.
+3. Run the *Publish image* workflow from the Actions tab, or with `gh workflow run publish-image.yml`. It
+   checks that both versions match, builds for amd64 and arm64, and publishes the image to GHCR.
+
+The next call recreates the container on the new image. Until the image is published, a machine without it
+fails to pull it; to try a version before that, build it locally:
+
+```bash
+docker build -t ghcr.io/dayan3847/backlog-md-docker:<version> .
+```
+
 ## License
 
 MIT, see [LICENSE](LICENSE). Backlog.md's own license is in [LICENSES/Backlog.md.LICENSE](LICENSES/Backlog.md.LICENSE).
