@@ -22,3 +22,6 @@ git fetch -q origin master || exit 1
     || { echo "update.sh: master is not in sync with origin/master." >&2; exit 1; }
 
 echo "Updating Backlog.md from $current to $latest."
+sed -i "s/^ARG BACKLOG_VERSION=.*/ARG BACKLOG_VERSION=$latest/" Dockerfile || exit 1
+sed -i "s|^image=\"ghcr.io/dayan3847/backlog-md-docker:.*\"|image=\"$image\"|" backlog-md-docker || exit 1
+git --no-pager diff
