@@ -94,20 +94,34 @@ Every argument passes through to `backlog`, except:
 
 ## Updating Backlog.md
 
-The image is tagged with the Backlog.md version it ships, and the command pins that tag.
-
-1. Set the new version in `ARG BACKLOG_VERSION` in the `Dockerfile`, and in the `image=` line of
-   `backlog-md-docker`.
-2. Push both to `master`.
-3. Run the *Publish image* workflow from the Actions tab, or with `gh workflow run publish-image.yml`. It
-   checks that both versions match, builds for amd64 and arm64, and publishes the image to GHCR.
-
-The next call recreates the container on the new image. Until the image is published, a machine without it
-fails to pull it; to try a version before that, build it locally:
+The image is tagged with the Backlog.md version it ships, and the command pins that tag. From a clone on
+`master`, in sync with `origin`:
 
 ```bash
-docker build -t ghcr.io/dayan3847/backlog-md-docker:<version> .
+./update.sh
 ```
+
+It checks Backlog.md's latest release and stops when the image is up to date. Otherwise it sets the new
+version in `ARG BACKLOG_VERSION` in the `Dockerfile` and in the `image=` line of `backlog-md-docker`, shows
+the diff and asks. On yes it builds the image for amd64 and arm64, publishes it to GHCR, and commits and
+pushes the bump. The next call recreates the container on the new image.
+
+It needs, once per machine:
+
+```bash
+gh auth refresh -h github.com -s write:packages
+gh auth token | docker login ghcr.io -u <github-user> --password-stdin
+```
+
+And, after every reboot, the arm64 emulation:
+
+```bash
+docker run --privileged --rm tonistiigi/binfmt --install arm64
+```
+
+Without that setup, bump both lines by hand, push them to `master` and run the *Publish image* workflow from
+the Actions tab, or with `gh workflow run publish-image.yml`. It checks that both versions match, builds for
+amd64 and arm64, and publishes the image.
 
 ## License
 
