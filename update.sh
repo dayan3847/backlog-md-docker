@@ -26,7 +26,19 @@ sed -i "s/^ARG BACKLOG_VERSION=.*/ARG BACKLOG_VERSION=$latest/" Dockerfile || ex
 sed -i "s|^image=\"ghcr.io/dayan3847/backlog-md-docker:.*\"|image=\"$image\"|" backlog-md-docker || exit 1
 git --no-pager diff
 
+# Once the image is published the bump is meant to land, so the one question comes before any of it.
+read -rp "Publish the $latest image and push this bump to master? [y/N] " answer
+if [ "$answer" != y ]; then
+    git checkout Dockerfile backlog-md-docker
+    echo "Nothing published; the bump was undone."
+    exit 0
+fi
+
 # The same platforms the publish workflow builds: publishing amd64 alone would break arm64 machines.
 docker buildx build --platform linux/amd64,linux/arm64 -t "$image" --push . \
     || { echo "update.sh: the build failed; undo the bump with: git checkout Dockerfile backlog-md-docker" >&2; exit 1; }
 docker pull "$image" || exit 1
+
+git commit -qm "build: bump backlog.md to $latest" Dockerfile backlog-md-docker || exit 1
+git push origin master || exit 1
+echo "Backlog.md $latest is published and pinned."
